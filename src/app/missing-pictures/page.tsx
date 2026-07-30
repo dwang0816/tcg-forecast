@@ -56,9 +56,10 @@ export default async function MissingPicturesPage({
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-faint">
           TCGplayer never photographed some sets — whole Japanese ones from 2010.
-          Where we can, we fall back to another printing from the same set, or a
-          photo from a live eBay listing. These are the ones left. We&apos;d rather
-          show a blank than someone else&apos;s card.
+          Where we can, we fall back to another printing from the same set, to
+          CardTrader&apos;s catalogue art (shown with their permission and credited),
+          or to a photo from a live eBay listing. These are the ones left. We&apos;d
+          rather show a blank than someone else&apos;s card.
         </p>
       </div>
 

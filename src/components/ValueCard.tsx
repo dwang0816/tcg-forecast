@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { money } from "@/lib/format";
 import { GAME_BY_SLUG, isGameSlug } from "@/lib/games";
-import { cardImageSources, hasOfficialArt } from "@/lib/images";
+import { cardImageSources } from "@/lib/images";
 import { CardImage } from "@/components/CardImage";
 import { CardIdentity } from "@/components/CardIdentity";
 import { ConfidenceBadge } from "@/components/ConfidenceBadge";
@@ -20,11 +20,12 @@ export function ValueCard({ row, rank }: { row: ValuableRow; rank?: number }) {
     number: row.number,
     imageUrl: row.imageUrl,
     altImageUrls: row.altImageUrls,
+    cardtraderImageUrl: row.cardtraderImageUrl,
+    cardtraderUrl: row.cardtraderUrl,
     ebayPhotoUrl: row.ebayPhotoUrl,
   });
-  // No real art means the picture below is a seller's photo of their own copy.
-  // Say so on the tile — unlabelled, it reads as the card's artwork.
-  const listingPhoto = !hasOfficialArt(row) && Boolean(row.ebayPhotoUrl);
+  // Borrowed art is labelled on the tile — unlabelled, it reads as the card's own
+  // artwork. Which label depends on which source loads, so CardImage decides.
 
   return (
     <Link
@@ -44,14 +45,6 @@ export function ValueCard({ row, rank }: { row: ValuableRow; rank?: number }) {
           </span>
         )}
         {game && <GameTag game={game} size="sm" className="absolute bottom-2 left-2" />}
-        {listingPhoto && (
-          <span
-            className="absolute bottom-2 right-2 rounded bg-graphite/85 px-1.5 py-0.5 font-mono text-[9px] text-ink-faint backdrop-blur"
-            title="No official art exists for this card — this is a photo from a live eBay listing."
-          >
-            listing photo
-          </span>
-        )}
       </div>
 
       <div className="flex flex-1 flex-col gap-2 p-3">

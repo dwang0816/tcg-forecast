@@ -77,6 +77,23 @@ export const cards = pgTable(
     /** When we last asked eBay. Non-null with a null url means "asked, found nothing". */
     ebayPhotoAt: timestamp("ebay_photo_at"),
 
+    /**
+     * Card art from CardTrader's catalogue, used with their written permission
+     * (see lib/cardtrader.ts). The URL only — the image stays on their CDN.
+     *
+     * cardtraderUrl is the attribution link and is never null when the image
+     * isn't: the backfill discards art it can't link back to, because showing
+     * it uncredited is precisely what we undertook not to do.
+     *
+     * Ranks above the eBay photo (this is real art, not a seller's snapshot) and
+     * below TCGplayer's own. Cleared by ingest the moment TCGplayer publishes one.
+     */
+    cardtraderImageUrl: text("cardtrader_image_url"),
+    cardtraderUrl: text("cardtrader_url"),
+    cardtraderBlueprintId: integer("cardtrader_blueprint_id"),
+    /** When we last asked. Non-null with a null url means "asked, no match". */
+    cardtraderAt: timestamp("cardtrader_at"),
+
     /** Human verdict on that photo from /admin/photos: 'good' | 'bad' | null. */
     photoVerdict: text("photo_verdict"),
     photoReviewedAt: timestamp("photo_reviewed_at"),

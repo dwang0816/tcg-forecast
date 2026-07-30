@@ -18,6 +18,9 @@ interface ShortlistRow {
   altImageUrls: string[] | null;
   /** Photo from a live eBay listing — only for cards with no real art. */
   ebayPhotoUrl: string | null;
+  /** Catalogue art from CardTrader — likewise, and always shown credited. */
+  cardtraderImageUrl: string | null;
+  cardtraderUrl: string | null;
   url: string | null;
   rarity: string | null;
   number: string | null;
@@ -52,6 +55,9 @@ export interface ValuableRow {
   altImageUrls: string[] | null;
   /** Photo from a live eBay listing — only for cards with no real art. */
   ebayPhotoUrl: string | null;
+  /** Catalogue art from CardTrader — likewise, and always shown credited. */
+  cardtraderImageUrl: string | null;
+  cardtraderUrl: string | null;
   url: string | null;
   rarity: string | null;
   number: string | null;
@@ -208,6 +214,8 @@ export async function getMovers({
       c.image_url       AS "imageUrl",
       c.alt_image_urls  AS "altImageUrls",
       c.ebay_photo_url  AS "ebayPhotoUrl",
+      c.cardtrader_image_url AS "cardtraderImageUrl",
+      c.cardtrader_url  AS "cardtraderUrl",
       c.url             AS "url",
       c.rarity          AS "rarity",
       c.number          AS "number",
@@ -353,6 +361,8 @@ export async function getMostValuable({
         c.image_url      AS "imageUrl",
         c.alt_image_urls AS "altImageUrls",
         c.ebay_photo_url AS "ebayPhotoUrl",
+        c.cardtrader_image_url AS "cardtraderImageUrl",
+        c.cardtrader_url AS "cardtraderUrl",
         c.url            AS "url",
         c.rarity         AS "rarity",
         c.number         AS "number",
@@ -489,6 +499,13 @@ export interface CardDetail {
   ebayPhotoUrl: string | null;
   ebayListingUrl: string | null;
   ebayListingPrice: number | null;
+  /**
+   * Catalogue art from CardTrader, for cards TCGplayer never photographed. Shown
+   * with their permission, hotlinked from their CDN, and never without the link
+   * back — which is why the two arrive together or not at all.
+   */
+  cardtraderImageUrl: string | null;
+  cardtraderUrl: string | null;
   url: string | null;
   isSingle: boolean;
   extended: { name: string; displayName: string; value: string }[] | null;
@@ -522,6 +539,8 @@ export async function getCard(productId: number): Promise<CardDetail | null> {
       ebay_photo_url     AS "ebayPhotoUrl",
       ebay_listing_url   AS "ebayListingUrl",
       ebay_listing_price AS "ebayListingPrice",
+      cardtrader_image_url AS "cardtraderImageUrl",
+      cardtrader_url     AS "cardtraderUrl",
       url            AS "url",
       is_single      AS "isSingle",
       extended       AS "extended"
@@ -558,6 +577,8 @@ export interface SiblingPrinting {
   imageUrl: string | null;
   altImageUrls: string[] | null;
   ebayPhotoUrl: string | null;
+  cardtraderImageUrl: string | null;
+  cardtraderUrl: string | null;
 }
 
 /**
@@ -592,7 +613,9 @@ export async function getSiblingPrintings(card: {
       c.market_price   AS "marketPrice",
       c.image_url      AS "imageUrl",
       c.alt_image_urls AS "altImageUrls",
-      c.ebay_photo_url AS "ebayPhotoUrl"
+      c.ebay_photo_url AS "ebayPhotoUrl",
+      c.cardtrader_image_url AS "cardtraderImageUrl",
+      c.cardtrader_url AS "cardtraderUrl"
     FROM cards c, base b
     WHERE c.game = b.game
       AND c.group_id = b.group_id
@@ -672,6 +695,8 @@ export async function searchCards({
     c.image_url       AS "imageUrl",
     c.alt_image_urls  AS "altImageUrls",
     c.ebay_photo_url  AS "ebayPhotoUrl",
+    c.cardtrader_image_url AS "cardtraderImageUrl",
+    c.cardtrader_url  AS "cardtraderUrl",
     c.url             AS "url",
     c.rarity          AS "rarity",
     c.number          AS "number",
@@ -749,6 +774,7 @@ export interface GapCounts {
 const NO_PICTURE = sql`
   image_url IS NULL
   AND (alt_image_urls IS NULL OR array_length(alt_image_urls, 1) = 0)
+  AND cardtrader_image_url IS NULL
   AND ebay_photo_url IS NULL`;
 
 export async function getCardsWithoutPictures({

@@ -13,7 +13,8 @@
     "ingest": "tsx scripts/ingest.ts",
     "backfill": "tsx scripts/backfill.ts",
     "schema": "tsx scripts/schema.ts",
-    "photos": "tsx scripts/photos.ts"
+    "photos": "tsx scripts/photos.ts",
+    "cardtrader": "tsx scripts/cardtrader.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.2",

@@ -75,9 +75,16 @@ export default async function AdminPhotosPage({
     // The queue holds every card with a photo, judged or not — a verdict sends a
     // card to the back, it doesn't remove it. Good and Rejected stay as plain
     // filtered views of the same cards.
+    //
+    // Except cards that now have CardTrader art. Their eBay photo is still on the
+    // row — it stays as a last-resort fallback if the CardTrader image ever fails
+    // to load — but it isn't what anyone sees any more, and asking a human to
+    // judge a picture the site doesn't show wastes the one resource here that
+    // doesn't scale.
+    const shown = sql`ebay_photo_url IS NOT NULL AND cardtrader_image_url IS NULL`;
     const filter =
       show === "todo"
-        ? sql`ebay_photo_url IS NOT NULL`
+        ? shown
         : show === "good"
           ? sql`photo_verdict = 'good'`
           : sql`photo_verdict = 'bad'`;
@@ -137,16 +144,19 @@ export default async function AdminPhotosPage({
       // one of them.
       db.execute(sql`
         SELECT game,
-          count(*) FILTER (WHERE ebay_photo_url IS NOT NULL AND photo_verdict IS NULL)::int AS todo,
+          count(*) FILTER (WHERE ebay_photo_url IS NOT NULL AND cardtrader_image_url IS NULL
+                             AND photo_verdict IS NULL)::int AS todo,
           count(*) FILTER (WHERE photo_verdict = 'good')::int AS good,
           count(*) FILTER (WHERE photo_verdict = 'bad')::int  AS bad,
           -- What the queue actually holds. NOT good+bad+todo: rejecting blanks a
           -- card, and a card with no photo has nothing to judge, so it isn't in
           -- the rotation. Deriving the badge from the verdict counts claimed a
           -- Riftbound queue of 10 while showing 6.
-          count(*) FILTER (WHERE ebay_photo_url IS NOT NULL)::int AS queue,
+          count(*) FILTER (WHERE ebay_photo_url IS NOT NULL
+                             AND cardtrader_image_url IS NULL)::int AS queue,
           count(*) FILTER (
             WHERE ebay_photo_url IS NOT NULL
+              AND cardtrader_image_url IS NULL
               AND photo_verdict IS NULL
               AND photo_found_at > now() - ${NEW_FOR}::interval
           )::int AS fresh

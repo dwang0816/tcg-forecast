@@ -43,6 +43,8 @@ export function SiblingPrintings({
             number: p.number,
             imageUrl: p.imageUrl,
             altImageUrls: p.altImageUrls,
+            cardtraderImageUrl: p.cardtraderImageUrl,
+            cardtraderUrl: p.cardtraderUrl,
             ebayPhotoUrl: p.ebayPhotoUrl,
           });
 

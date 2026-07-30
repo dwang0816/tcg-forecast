@@ -99,6 +99,24 @@ ALTER TABLE cards ADD COLUMN IF NOT EXISTS photo_review_count int NOT NULL DEFAU
 -- definition been seen.
 ALTER TABLE cards ADD COLUMN IF NOT EXISTS photo_found_at timestamp;
 
+-- Card art from CardTrader's catalogue, for products TCGplayer never
+-- photographed. Used with their written permission (see lib/cardtrader.ts).
+--
+-- The URL only, again: the image stays on their CDN and we hotlink it, captioned
+-- "Image via CardTrader" and linked to cardtrader_url. That link is mandatory,
+-- not cosmetic — the backfill refuses to store an image it can't attribute, so
+-- these two columns are always both set or both null.
+--
+-- Unlike the ebay_* columns this is real catalogue art rather than a seller's
+-- photograph, so it ranks ABOVE the eBay fallback and below TCGplayer's own.
+ALTER TABLE cards ADD COLUMN IF NOT EXISTS cardtrader_image_url    text;
+ALTER TABLE cards ADD COLUMN IF NOT EXISTS cardtrader_url          text;
+ALTER TABLE cards ADD COLUMN IF NOT EXISTS cardtrader_blueprint_id int;
+-- When we last asked. Non-null with a null image means "asked, no match" — so a
+-- rerun spends its requests on cards we haven't tried rather than re-walking the
+-- same expansions.
+ALTER TABLE cards ADD COLUMN IF NOT EXISTS cardtrader_at           timestamp;
+
 -- The set's own code — OP05, EB01, ST26 — derived at ingest from the numbers of
 -- the singles in the set (see lib/ingest.ts).
 --

@@ -436,6 +436,21 @@ export async function ingestGame(
           // this pointed at is gone, and the card has left the queue for good.
           photoFoundAt: sql`CASE WHEN excluded.image_url IS NOT NULL THEN NULL ELSE ${cards.photoFoundAt} END`,
 
+          // CardTrader's art goes the same way, and for the same reason: we asked
+          // to borrow it for the cards nobody had photographed, so the day
+          // TCGplayer photographs one, we stop borrowing. Listing these here at
+          // all is the point — an omitted column is overwritten by `excluded`,
+          // which for these would mean NULL on every nightly ingest, quietly
+          // undoing the backfill.
+          //
+          // cardtrader_at survives a clear on purpose. It records that we asked,
+          // and we did; nulling it would just send the next run back to re-walk
+          // the same expansion for a card that no longer needs one.
+          cardtraderImageUrl: sql`CASE WHEN excluded.image_url IS NOT NULL THEN NULL ELSE ${cards.cardtraderImageUrl} END`,
+          cardtraderUrl: sql`CASE WHEN excluded.image_url IS NOT NULL THEN NULL ELSE ${cards.cardtraderUrl} END`,
+          cardtraderBlueprintId: sql`CASE WHEN excluded.image_url IS NOT NULL THEN NULL ELSE ${cards.cardtraderBlueprintId} END`,
+          cardtraderAt: sql`${cards.cardtraderAt}`,
+
           updatedAt: sql`now()`,
         },
       });

@@ -52,6 +52,9 @@ async function main() {
       AND number IS NOT NULL
       AND image_url IS NULL
       AND (alt_image_urls IS NULL OR array_length(alt_image_urls, 1) = 0)
+      -- CardTrader's catalogue art beats anything eBay can offer, so a card that
+      -- has one needs no seller's photo and shouldn't cost us the API call.
+      AND cardtrader_image_url IS NULL
       AND ebay_photo_url IS NULL
       ${recheck ? sql`` : sql`AND ebay_photo_at IS NULL`}
     ORDER BY market_price DESC NULLS LAST

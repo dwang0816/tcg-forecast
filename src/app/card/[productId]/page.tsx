@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getCard, getCardHistory, getSiblingPrintings } from "@/lib/queries";
 import { GAME_BY_SLUG, isGameSlug } from "@/lib/games";
-import { cardImageSources, hasOfficialArt } from "@/lib/images";
+import { cardImageSources } from "@/lib/images";
 import { CardImage } from "@/components/CardImage";
 import { SiblingPrintings } from "@/components/SiblingPrintings";
 import { PriceChart } from "@/components/PriceChart";
@@ -71,14 +71,17 @@ export default async function CardPage({
     number: card.number,
     imageUrl: card.imageUrl,
     altImageUrls: card.altImageUrls,
+    cardtraderImageUrl: card.cardtraderImageUrl,
+    cardtraderUrl: card.cardtraderUrl,
     ebayPhotoUrl: card.ebayPhotoUrl,
+    ebayListingUrl: card.ebayListingUrl,
+    ebayListingPrice: card.ebayListingPrice,
   });
-  // TCGplayer never photographed some cards — whole old Japanese sets. For those
-  // the picture is a seller's photo of their own copy, so it gets named as one
-  // and linked to the listing. Unlabelled it would read as the card's artwork,
-  // and it isn't: it may be sleeved, angled, or (for two-part LEGEND cards) show
-  // both halves on someone's table.
-  const listingPhoto = !hasOfficialArt(card) && Boolean(card.ebayPhotoUrl);
+  // TCGplayer never photographed some cards — whole old Japanese sets. Those fall
+  // back to CardTrader's catalogue art or, failing that, a seller's photo from a
+  // live eBay listing. Either way the picture is somebody else's and says so:
+  // CardImage captions whichever source actually loaded (`caption` below), which
+  // is a thing only the browser knows.
 
   // Keep every day, including ones with no sale: a gap in the market price IS
   // the signal on a thin card, and the asking band still has something to say.
@@ -130,33 +133,18 @@ export default async function CardPage({
         {/* Image */}
         <div className="flex flex-col gap-2">
           <div className="relative aspect-[5/7] overflow-hidden rounded-2xl border border-edge bg-graphite">
-            <CardImage sources={sources} alt={card.name} />
+            <CardImage sources={sources} alt={card.name} caption noun={noun} />
+            {/* Top-left, not bottom: the credit for a borrowed picture is a bar
+                across the foot of the image, and the two were sitting on top of
+                each other. */}
             {game && (
               <span
-                className={`absolute bottom-3 left-3 rounded-md px-2 py-0.5 text-[11px] font-semibold text-ink ${game.accent}`}
+                className={`absolute left-3 top-3 rounded-md px-2 py-0.5 text-[11px] font-semibold text-ink ${game.accent}`}
               >
                 {game.name}
               </span>
             )}
           </div>
-          {listingPhoto && (
-            <p className="text-[11px] leading-snug text-ink-faint">
-              No official picture exists for this {noun}, so this is a photo from a
-              live eBay listing
-              {card.ebayListingPrice != null ? ` (${money(card.ebayListingPrice)})` : ""}
-              , taken by the seller.{" "}
-              {card.ebayListingUrl && (
-                <a
-                  href={card.ebayListingUrl}
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
-                  className="text-ink-dim underline underline-offset-2 hover:text-ink"
-                >
-                  See the listing ↗
-                </a>
-              )}
-            </p>
-          )}
 
           {siblings.length > 1 && (
             <SiblingPrintings

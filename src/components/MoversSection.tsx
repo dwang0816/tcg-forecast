@@ -48,6 +48,8 @@ export function MoversSection({
               imageUrl={row.imageUrl}
               altImageUrls={row.altImageUrls}
               ebayPhotoUrl={row.ebayPhotoUrl}
+              cardtraderImageUrl={row.cardtraderImageUrl}
+              cardtraderUrl={row.cardtraderUrl}
               subTypeName={row.subTypeName}
               rarity={row.rarity}
               number={row.number}

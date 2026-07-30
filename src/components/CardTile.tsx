@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { money, percent, signedMoney } from "@/lib/format";
 import { GAME_BY_SLUG, isGameSlug } from "@/lib/games";
-import { cardImageSources, hasOfficialArt } from "@/lib/images";
+import { cardImageSources } from "@/lib/images";
 import { CardImage } from "@/components/CardImage";
 import { CardIdentity } from "@/components/CardIdentity";
 import { ConfidenceBadge } from "@/components/ConfidenceBadge";
@@ -17,6 +17,8 @@ export interface CardTileProps {
   imageUrl: string | null;
   altImageUrls?: string[] | null;
   ebayPhotoUrl?: string | null;
+  cardtraderImageUrl?: string | null;
+  cardtraderUrl?: string | null;
   subTypeName: string;
   rarity: string | null;
   number: string | null;
@@ -50,6 +52,8 @@ export function CardTile({
   imageUrl,
   altImageUrls,
   ebayPhotoUrl,
+  cardtraderImageUrl,
+  cardtraderUrl,
   subTypeName,
   rarity,
   number,
@@ -66,9 +70,16 @@ export function CardTile({
 }: CardTileProps) {
   const up = change ? change.pct >= 0 : false;
   const game = gameSlug && isGameSlug(gameSlug) ? GAME_BY_SLUG[gameSlug] : null;
-  const sources = cardImageSources({ game: gameSlug, number, imageUrl, altImageUrls, ebayPhotoUrl });
-  // See ValueCard: an unlabelled seller photo reads as the card's artwork.
-  const listingPhoto = !hasOfficialArt({ imageUrl, altImageUrls }) && Boolean(ebayPhotoUrl);
+  // Each source carries its own credit; CardImage badges whichever one loads.
+  const sources = cardImageSources({
+    game: gameSlug,
+    number,
+    imageUrl,
+    altImageUrls,
+    cardtraderImageUrl,
+    cardtraderUrl,
+    ebayPhotoUrl,
+  });
 
   return (
     <Link
@@ -90,14 +101,6 @@ export function CardTile({
 
         {showBadge && game && (
           <GameTag game={game} size="sm" className="absolute bottom-2 left-2" />
-        )}
-        {listingPhoto && (
-          <span
-            className="absolute bottom-2 right-2 rounded bg-graphite/85 px-1.5 py-0.5 font-mono text-[9px] text-ink-faint backdrop-blur"
-            title="No official art exists for this card — this is a photo from a live eBay listing."
-          >
-            listing photo
-          </span>
         )}
       </div>
 
