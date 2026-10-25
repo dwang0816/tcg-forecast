@@ -20,6 +20,7 @@ import { LanguageToggle } from "@/components/LanguageToggle";
 import { KindTabs, parseKind } from "@/components/KindTabs";
 import { MoversSection } from "@/components/MoversSection";
 import { MethodologyNote } from "@/components/MethodologyNote";
+import { TileLegend } from "@/components/TileLegend";
 import { ValueSection } from "@/components/ValueSection";
 import { ViewTabs, View, parseView, isMoversView } from "@/components/ViewTabs";
 import { DbErrorBanner } from "@/components/DbErrorBanner";
@@ -130,6 +131,35 @@ async function ViewContent({
 
   return (
     <div className="flex flex-col gap-5">
+      {/* What the numbers are, before how they're worked out: the legend labels the
+          #1 tile, the note below explains the maths behind those labels. */}
+      {isMoversView(view) && movers.length > 0 && (
+        <TileLegend
+          windowDays={windowDays}
+          tile={{
+            productId: movers[0].productId,
+            rank: 1,
+            name: movers[0].name,
+            groupName: movers[0].groupName,
+            imageUrl: movers[0].imageUrl,
+            altImageUrls: movers[0].altImageUrls,
+            ebayPhotoUrl: movers[0].ebayPhotoUrl,
+            cardtraderImageUrl: movers[0].cardtraderImageUrl,
+            cardtraderUrl: movers[0].cardtraderUrl,
+            subTypeName: movers[0].subTypeName,
+            rarity: movers[0].rarity,
+            number: movers[0].number,
+            setCode: movers[0].setCode,
+            price: movers[0].curPrice,
+            change: { pct: movers[0].pctChange, abs: movers[0].absChange },
+            move: movers[0].move,
+            windowDays,
+            lowPrice: movers[0].lowPrice,
+            highPrice: movers[0].highPrice,
+            gameSlug: movers[0].game,
+          }}
+        />
+      )}
       {isMoversView(view) && (
         <MethodologyNote
           windowDays={windowDays}

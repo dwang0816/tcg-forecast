@@ -89,12 +89,19 @@ export function CardTile({
       <div className="relative aspect-[5/7] overflow-hidden bg-graphite">
         <CardImage sources={sources} alt={name} />
 
-        <span className="absolute left-2 top-2 rounded-md bg-graphite/80 px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-ink-dim backdrop-blur">
+        {/* data-legend marks the elements TileLegend points its callouts at. */}
+        <span
+          data-legend="rank"
+          className="absolute left-2 top-2 rounded-md bg-graphite/80 px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-ink-dim backdrop-blur"
+        >
           #{rank}
         </span>
 
         {subTypeName && subTypeName !== "Normal" && (
-          <span className="absolute right-2 top-2 rounded-md border border-gold/40 bg-graphite/80 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wide text-gold-bright backdrop-blur">
+          <span
+            data-legend="printing"
+            className="absolute right-2 top-2 rounded-md border border-gold/40 bg-graphite/80 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wide text-gold-bright backdrop-blur"
+          >
             {subTypeName}
           </span>
         )}
@@ -127,6 +134,7 @@ export function CardTile({
                 if it's down. Falls back to plain ink rather than a guess when
                 there's no change to read — no arrow, no color. */}
             <span
+              data-legend="price"
               className={`font-mono text-base font-semibold tabular-nums ${
                 change ? (up ? "text-up-bright" : "text-down-bright") : "text-ink"
               }`}
@@ -145,6 +153,7 @@ export function CardTile({
 
           {change && (
             <span
+              data-legend="change"
               className={`flex flex-col items-end rounded-md border px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums ${
                 up
                   ? "border-up/40 bg-up/10 text-up-bright"

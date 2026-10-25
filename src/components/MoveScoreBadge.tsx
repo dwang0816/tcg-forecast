@@ -58,6 +58,7 @@ export function MoveScoreBadge({ move, windowDays }: { move: MoveScore; windowDa
       className="flex items-center gap-1.5 font-mono text-[10px] tabular-nums text-ink-faint"
     >
       <span
+        data-legend="score"
         className={`rounded px-1.5 py-0.5 font-semibold ${
           up ? "bg-up/10 text-up" : "bg-down/10 text-down-bright"
         }`}
@@ -68,7 +69,10 @@ export function MoveScoreBadge({ move, windowDays }: { move: MoveScore; windowDa
           score badge beside it already wears the direction, and on a gainers list
           every tile is green, so a direction-coloured conviction would carry no
           information at all. Here the colour IS the reading. */}
-      <span className={`truncate ${CONVICTION_STYLES[convictionTier(move.conviction)]}`}>
+      <span
+        data-legend="believed"
+        className={`truncate ${CONVICTION_STYLES[convictionTier(move.conviction)]}`}
+      >
         {Math.round(move.conviction)}% believed
       </span>
     </span>

@@ -37,6 +37,7 @@ export function ConfidenceBadge({
   const tier = confidenceTier(low, high);
   return (
     <span
+      data-legend="spread"
       title={`${CONFIDENCE_LABEL[tier]} (low $${low} – high $${high}, ${ratio.toFixed(1)}x)`}
       className={`rounded px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${STYLES[tier]}`}
     >
